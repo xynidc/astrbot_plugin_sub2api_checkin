@@ -434,7 +434,7 @@ class UserStore:
     PLUGIN_NAME,
     "xynidc",
     "Sub2API 群签到随机加余额：绑定码绑定 QQ，管理员密钥加款",
-    "4.0.0",
+    "4.0.3",  # 与 metadata.yaml 的 version 保持一致
     "https://github.com/xynidc/astrbot_plugin_sub2api_checkin",
 )
 class Sub2APICheckinPlugin(Star):
