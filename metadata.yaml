@@ -25,6 +25,9 @@ version: 4.0.0
 author: xynidc
 repo: https://github.com/xynidc/astrbot_plugin_sub2api_checkin
 astrbot_version: ">=4.0.0"
+support_platforms:
+  - aiocqhttp
+  - qq_official
 social_link: https://github.com/xynidc
 tags:
   - Sub2API
