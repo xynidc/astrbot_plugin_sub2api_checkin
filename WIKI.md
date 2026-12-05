@@ -88,7 +88,7 @@ Sub2API 站点后台 → **系统设置 → 管理员 API 密钥** → 生成，
 
 | 配置 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `site_name` | string | `耀娘云 API` | 中转站名称，显示在所有文案标题中；模板中用 `'中转站名称'` 引用 |
+| `site_name` | string | `Sub2API` | 中转站名称，显示在所有文案标题中；模板中用 `'中转站名称'` 引用 |
 | `command_prefix` | string | `api` | 指令前缀，只识别该词开头的指令；模板中用 `'指令前缀'` 引用 |
 | `site_url` | string | 空 | Sub2API 站点地址，如 `https://api.example.com`；可带 `/api/v1` |
 | `admin_key` | string（密文） | 空 | 管理员 API 密钥，请求头 `x-api-key` |

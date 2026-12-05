@@ -1,9 +1,9 @@
 {
   "site_name": {
-    "description": "中转站名称（显示在所有文案标题中，默认「耀娘云 API」）",
+    "description": "中转站名称（显示在所有文案标题中，默认「Sub2API」）",
     "description_en": "Site display name used in message templates",
     "type": "string",
-    "default": "耀娘云 API"
+    "default": "Sub2API"
   },
   "command_prefix": {
     "description": "指令前缀（指令开头的词，默认 api；实际发送为唤醒前缀+该词，如 /api info）",

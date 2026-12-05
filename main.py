@@ -545,7 +545,7 @@ class Sub2APICheckinPlugin(Star):
     @property
     def _site_name(self) -> str:
         """文案里显示的站点名称（插件配置「中转站名称」）。"""
-        return str(self.config.get("site_name") or "").strip() or "耀娘云 API"
+        return str(self.config.get("site_name") or "").strip() or "Sub2API"
 
     @property
     def _cmd_prefix(self) -> str:
