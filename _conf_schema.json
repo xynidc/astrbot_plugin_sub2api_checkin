@@ -1,0 +1,103 @@
+{
+  "site_name": {
+    "description": "中转站名称（显示在所有文案标题中，默认「耀娘云 API」）",
+    "description_en": "Site display name used in message templates",
+    "type": "string",
+    "default": "耀娘云 API"
+  },
+  "command_prefix": {
+    "description": "指令前缀（指令开头的词，默认 api；实际发送为唤醒前缀+该词，如 /api info）",
+    "description_en": "Command word before subcommands (default api)",
+    "type": "string",
+    "default": "api"
+  },
+  "site_url": {
+    "description": "Sub2API 站点地址，如 https://api.example.com",
+    "description_en": "Sub2API site base URL",
+    "type": "string",
+    "default": ""
+  },
+  "admin_key": {
+    "description": "管理员 API 密钥（站点 系统设置 → 管理员 API 密钥），用于给用户加余额",
+    "description_en": "Admin API key (x-api-key)",
+    "type": "string",
+    "default": "",
+    "secret": true
+  },
+  "bind_api_url": {
+    "description": "绑定页地址（配套 PHP 页面 index.php 的完整 URL），用于验证绑定码",
+    "description_en": "Bind page URL for code verification",
+    "type": "string",
+    "default": ""
+  },
+  "bind_api_secret": {
+    "description": "验码共享密钥，必须与绑定页 index.php 中的 SHARED_SECRET 一致",
+    "description_en": "Shared secret for bind code verification",
+    "type": "string",
+    "default": "",
+    "secret": true
+  },
+  "reward_min": {
+    "description": "每次签到随机奖励下限",
+    "description_en": "Min reward per check-in",
+    "type": "float",
+    "default": 0.1
+  },
+  "reward_max": {
+    "description": "每次签到随机奖励上限",
+    "description_en": "Max reward per check-in",
+    "type": "float",
+    "default": 0.5
+  },
+  "reward_notes": {
+    "description": "加款备注（显示在站点余额变更记录中，自动附带日期）",
+    "description_en": "Balance change note",
+    "type": "string",
+    "default": "AstrBot 群签到奖励"
+  },
+  "platform_mode": {
+    "description": "机器人接入方式：auto=自动识别（双渠道同时接入时选这个），snowluma=SL 机器人（可获取 QQ 号并校验等级），qq_official=官方 QQ 机器人（仅 openid，跳过等级校验）",
+    "description_en": "Bot platform mode: auto / snowluma / qq_official",
+    "type": "string",
+    "default": "auto",
+    "options": ["auto", "snowluma", "qq_official"],
+    "labels": ["自动识别", "SnowLuma（SL）", "QQ 官方机器人"]
+  },
+  "reply_platforms": {
+    "description": "只从这些渠道发送/回复信息（填 AstrBot 平台适配器 ID，如 snowluma）；白名单之外的渠道一律不回复。双渠道接入建议只填 qq_official：SnowLuma 仍会静默完成 QQ 等级校验与绑定，但不会重复回复。留空表示所有渠道都回复",
+    "description_en": "Only reply via these platform adapters; messages from other adapters get no reply. Empty = reply everywhere",
+    "type": "list",
+    "default": [],
+    "items": {
+      "type": "string"
+    }
+  },
+  "checkin_groups": {
+    "description": "允许签到的会话（UMO）白名单，留空表示所有会话可用",
+    "description_en": "Session UMO whitelist for check-in",
+    "type": "list",
+    "default": [],
+    "_special": "umo",
+    "items": {
+      "type": "string"
+    }
+  },
+  "min_qq_level": {
+    "description": "QQ 号绑定时要求的最低 QQ 等级（默认 16；取不到等级时跳过校验）",
+    "description_en": "Minimum QQ level required for binding",
+    "type": "int",
+    "default": 16
+  },
+  "request_timeout": {
+    "description": "站点接口请求超时（秒）",
+    "description_en": "Request timeout in seconds",
+    "type": "int",
+    "default": 20
+  },
+  "proxy": {
+    "description": "HTTP 代理（如 http://127.0.0.1:7890，留空不使用）",
+    "description_en": "HTTP proxy (optional)",
+    "type": "string",
+    "default": ""
+  }
+}
