@@ -21,7 +21,7 @@ desc: |
 
   开源许可：AGPL-3.0
 help: 管理员配置站点地址、管理员密钥、绑定页与指令前缀（默认 api）；用户先在绑定页生成密钥，群里 /<指令前缀> link 绑定平台账号、/<指令前缀> bind 绑定 QQ 号，之后每天 /<指令前缀> checkin 作答领随机额度，/<指令前缀> info 查状态。
-version: 4.0.5
+version: 4.0.6
 author: xynidc
 repo: https://github.com/xynidc/astrbot_plugin_sub2api_checkin
 category: utility

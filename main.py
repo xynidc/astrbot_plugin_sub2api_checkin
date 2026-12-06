@@ -154,6 +154,7 @@ DEFAULT_TPLS = {
         "现在可以发送 /'指令前缀' checkin 领取随机额度了"),
     "link/超时文案": (
         "绑定超时：密钥已超过 10 分钟有效期，请重新发送 /'指令前缀' link 密钥"),
+    "link/换绑成功提示": "原 QQ 号已自动解除绑定。",
 }
 
 # md 模板末尾备注里要求的按钮：模板名 → (按钮文字, 回调动作 ID, 样式)
@@ -227,10 +228,12 @@ class BindCodeClient:
         return data
 
     async def verify(self, code: str) -> dict:
-        """查询绑定码（不核销），返回 {'email': ..., 'qq': ...}。"""
+        """查询绑定码（不核销），返回 {'email': ..., 'qq': ..., 'mode': ...}。"""
         data = await self._call("verify", code)
+        mode = str(data.get("mode") or "bind").lower()
         return {"email": str(data.get("email") or ""),
-                "qq": str(data.get("qq") or "")}
+                "qq": str(data.get("qq") or ""),
+                "mode": "rebind" if mode == "rebind" else "bind"}
 
     async def consume(self, code: str) -> None:
         """核销绑定码（一次性）。"""
@@ -434,7 +437,7 @@ class UserStore:
     PLUGIN_NAME,
     "xynidc",
     "Sub2API 群签到随机加余额：绑定码绑定 QQ，管理员密钥加款",
-    "4.0.5",  # 与 metadata.yaml 的 version 保持一致
+    "4.0.6",  # 与 metadata.yaml 的 version 保持一致
     "https://github.com/xynidc/astrbot_plugin_sub2api_checkin",
 )
 class Sub2APICheckinPlugin(Star):
@@ -1007,6 +1010,7 @@ class Sub2APICheckinPlugin(Star):
                 self._tpl("link/不存在的绑定密钥文案", 原因=e))
             return
 
+        mode = info.get("mode") or "bind"
         email = (info.get("email") or "").strip().lower()
         try:
             found = await self._client().find_user_by_email(email)
@@ -1028,6 +1032,7 @@ class Sub2APICheckinPlugin(Star):
                 "email": found.get("email") or email,
                 "user_id": found.get("id"),
                 "username": found.get("username") or "",
+                "mode": mode,
                 "expires": time.time() + PENDING_LINK_TTL,
             }
             yield self._reply(event,
@@ -1046,11 +1051,17 @@ class Sub2APICheckinPlugin(Star):
         user["username"] = found.get("username") or ""
         user["bound_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         await self._store.set(key, user)
-        yield self._plain(event,self._tpl(
+        revoked = 0
+        if mode == "rebind":
+            revoked = await self._revoke_other_qq(found.get("id"), key)
+        text = self._tpl(
             "link/绑定成功文案",
             账号=mask_email(user["email"]),
             用户名=user["username"] or "无",
-            QQ号=user.get("qq") or ""))
+            QQ号=user.get("qq") or "")
+        if revoked:
+            text += "\n" + self._tpl("link/换绑成功提示")
+        yield self._plain(event, text)
 
     async def _bind_flow(self, event: AstrMessageEvent):
         """/api bind：生成 QQ 号绑定密钥（BIND- 开头，10 分钟有效）"""
@@ -1129,10 +1140,16 @@ class Sub2APICheckinPlugin(Star):
         user["username"] = pending["username"]
         user["bound_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         await self._store.set(target, user)
-        return self._tpl("link/绑定成功文案",
+        text = self._tpl("link/绑定成功文案",
                          账号=mask_email(user["email"]),
                          用户名=user["username"] or "无",
                          QQ号=user.get("qq") or "")
+        revoked = 0
+        if pending.get("mode") == "rebind":
+            revoked = await self._revoke_other_qq(pending.get("user_id"), target)
+        if revoked:
+            text += "\n" + self._tpl("link/换绑成功提示")
+        return text
 
     async def _bind_key_flow(self, event: AstrMessageEvent, bind_key: str):
         """校验 BIND- 密钥并完成绑定（指令与按钮共用，支持双渠道协作）。"""
@@ -1277,7 +1294,33 @@ class Sub2APICheckinPlugin(Star):
         user["username"] = pending["username"]
         user["bound_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         await self._store.set(key, user)
-        return self._tpl("link/绑定成功文案",
+        text = self._tpl("link/绑定成功文案",
                          账号=mask_email(user["email"]),
                          用户名=user["username"] or "无",
                          QQ号=user.get("qq") or "")
+        revoked = 0
+        if pending.get("mode") == "rebind":
+            revoked = await self._revoke_other_qq(pending.get("user_id"), key)
+        if revoked:
+            text += "\n" + self._tpl("link/换绑成功提示")
+        return text
+
+    async def _revoke_other_qq(self, user_id, keep_key: str) -> int:
+        """换绑成功后，解除同一站点账户下其他 QQ 号的绑定（保留签到历史）。"""
+        if user_id is None:
+            return 0
+        target = str(user_id)
+        removed = 0
+        for key, user in self._store.all().items():
+            if (key == keep_key or key.startswith("alias:")
+                    or not isinstance(user, dict)):
+                continue
+            if (str(user.get("user_id") or "") != target
+                    or not user.get("qq")):
+                continue
+            user["qq"] = ""
+            user.pop("qq_bound_at", None)
+            await self._store.set(key, user)
+            self._pending_links.pop(key, None)
+            removed += 1
+        return removed
